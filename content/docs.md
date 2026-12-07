@@ -843,6 +843,43 @@ teal --help              # Show all commands and their flags
 teal [command] --help    # Show detailed help for specific command
 ```
 
+## OpenTelemetry Tracing
+
+Starting from **v1.4.0**, Teal includes native OpenTelemetry tracing (`github.com/go-teal/teal/pkg/tracing`). When no `TracerProvider` is registered by your application, tracing is a zero-cost no-op.
+
+### Activation
+
+Register an OpenTelemetry `TracerProvider` via `otel.SetTracerProvider(tp)` in your `main.go` before running the DAG, and call `tp.Shutdown(ctx)` before exit:
+
+```go
+exporter, err := otlptracehttp.New(ctx,
+	otlptracehttp.WithEndpointURL("https://your-otlp-endpoint:4318/v1/traces"),
+)
+tp := sdktrace.NewTracerProvider(
+	sdktrace.WithBatcher(exporter),
+	sdktrace.WithSampler(sdktrace.AlwaysSample()),
+	sdktrace.WithResource(resource.NewSchemaless(
+		semconv.ServiceName("my-teal-pipeline"),
+		semconv.DeploymentEnvironmentName("production"),
+	)),
+)
+otel.SetTracerProvider(tp)
+defer tp.Shutdown(context.Background())
+```
+
+### Parent Context & Raw Assets
+
+- Use `dag.PushContext(parentCtx, taskID, inputData, resCh)` on `*dags.ChannelDag` / `*dags.DebugDag` to attach a DAG run to an existing trace.
+- Inside raw Go assets, call `ctx.Context()` to get the active `teal.asset <name>` span context; queries run against `pgxpool.Pool` with `ctx.Context()` automatically emit child `pgx.query` spans.
+
+### Emitted Spans
+
+- `teal.dag <DagInstanceName>` — root DAG execution span (`teal.dag.name`, `teal.dag.uuid`, `teal.dag.mode`, `teal.task.id`, `teal.task.uuid`, `teal.dag.assets_count`).
+- `teal.asset <stage.model>` — per-asset span (`teal.asset.name`, `teal.asset.type`, `teal.asset.materialization`, `teal.db.connection`, `teal.asset.skipped`, test counters).
+- `teal.sql.<op>` — SQL operation span (`create_table`, `insert`, `truncate_table`, `create_view`, `custom`, `dataframe`, `persist_inputs`, `db.query.text`).
+- `teal.test <name>` — asset and root SQL test spans (`teal.test.scope`, `teal.test.status`, `db.query.text`).
+- `pgx.query` — PostgreSQL query span emitted when a caller passes a traced `context.Context` to `pgxpool`.
+
 ## Docker Deployment
 
 Teal automatically generates a production-ready `Dockerfile` when you run `teal gen`. The Dockerfile is optimized for containerized deployments and includes best practices for Go applications.
