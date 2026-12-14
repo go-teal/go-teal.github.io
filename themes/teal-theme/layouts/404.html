@@ -1,0 +1,11 @@
+{{ define "main" }}
+<section class="hero">
+    <h1>404 — Page Not Found</h1>
+    <p class="subtitle">The page you are looking for doesn't exist or has been moved. Jump straight to the Teal documentation below.</p>
+    <div class="hero-buttons">
+        <a href="{{ "/" | relURL }}" class="btn btn-primary">Back to Home</a>
+        <a href="{{ "/docs/" | relURL }}" class="btn btn-secondary">Read Documentation</a>
+    </div>
+</section>
+{{ partial "footer.html" . }}
+{{ end }}

@@ -1,12 +1,45 @@
 baseURL = 'https://go-teal.github.io/'
-languageCode = 'en-us'
-title = 'Teal - High-Performance ETL Tool'
+languageCode = 'en'
+defaultContentLanguage = 'en'
+title = 'Teal — High-Performance ETL Tool Built on Go'
 theme = 'teal-theme'
+enableRobotsTXT = true
+enableGitInfo = true
+disableKinds = ['taxonomy', 'term']
 
 [params]
-  description = 'Teal is a high-performance, scalable open-source ETL tool built on Go, designed to streamline data transformation and orchestration.'
+  siteName = 'Teal'
+  description = 'Teal is a high-performance, scalable open-source ETL tool built on Go for SQL-first DAG pipelines with DuckDB, PostgreSQL, and MySQL.'
   author = 'Boris Ershov'
   github = 'https://github.com/go-teal/teal'
+  githubOrg = 'https://github.com/go-teal'
+  version = '1.5.0'
+  license = 'https://github.com/go-teal/teal/blob/main/LICENSE'
+
+[mediaTypes]
+  [mediaTypes.'text/markdown']
+    suffixes = ['md']
+
+[outputFormats]
+  [outputFormats.LLMS]
+    mediaType = 'text/plain'
+    baseName = 'llms'
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.LLMSFULL]
+    mediaType = 'text/plain'
+    baseName = 'llms-full'
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.MARKDOWN]
+    mediaType = 'text/markdown'
+    baseName = 'index'
+    isPlainText = true
+    notAlternative = false
+
+[outputs]
+  home = ['HTML', 'LLMS', 'LLMSFULL', 'MARKDOWN']
+  page = ['HTML', 'MARKDOWN']
 
 # Main navigation menu
 [[menus.main]]

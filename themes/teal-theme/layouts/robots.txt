@@ -1,0 +1,29 @@
+# Teal — public documentation site.
+
+User-agent: *
+Allow: /
+
+# AI assistants and AI search crawlers.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+Allow: /
+
+# Commercial backlink scrapers.
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+Disallow: /
+
+# LLM-readable summary of the site: {{ "llms.txt" | absURL }}
+Sitemap: {{ "sitemap.xml" | absURL }}

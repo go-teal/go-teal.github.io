@@ -1,0 +1,19 @@
+# Teal — High-Performance ETL Tool Built on Go
+
+> {{ .Site.Params.description }}
+
+Teal compiles SQL models (`assets/models/<stage>/*.sql`) and SQL data-quality tests (`assets/tests/`) into standalone Go binaries using goroutines and channels for concurrent DAG execution. It ships with built-in DuckDB, PostgreSQL, and MySQL drivers, cross-database DataFrame references, native OpenTelemetry tracing, and a hot-reload Debug UI dashboard (`teal ui`).
+
+- Repository: {{ .Site.Params.github }}
+- Latest version: v{{ .Site.Params.version }}
+- Install: `go install github.com/go-teal/teal/cmd/teal@latest`
+- Complete documentation in one file: {{ "llms-full.txt" | absURL }}
+
+## Documentation
+
+- [Home]({{ "index.md" | absURL }}): Overview of Teal, features, and quick example.
+{{- range $page := .Site.RegularPages.ByTitle }}
+{{- with $page.OutputFormats.Get "MARKDOWN" }}
+- [{{ $page.Title }}]({{ .Permalink }}): {{ with $page.Description }}{{ . }}{{ else }}{{ $page.Summary | plainify | truncate 160 }}{{ end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,26 @@
+{{ printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{{- range .Pages }}
+{{- if and (ne .Kind "404") (ne .Params.noindex true) }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- $lastmod := .Lastmod -}}
+    {{- if $lastmod.IsZero }}{{ $lastmod = now }}{{ end }}
+    <lastmod>{{ $lastmod.Format "2006-01-02" }}</lastmod>
+    {{- if .IsHome }}
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    {{- else if or (eq .RelPermalink "/docs/") (eq .RelPermalink "/quickstart/") }}
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    {{- else if eq .RelPermalink "/releases/" }}
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    {{- else }}
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    {{- end }}
+  </url>
+{{- end }}
+{{- end }}
+</urlset>

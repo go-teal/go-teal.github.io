@@ -1,47 +1,132 @@
+{{- $pageTitle := cond .IsHome .Site.Title (printf "%s — %s" .Title (.Site.Params.siteName | default "Teal")) -}}
+{{- $pageDescription := .Description | default .Site.Params.description -}}
+{{- $is404 := eq .Kind "404" -}}
+{{- $ogType := cond .IsHome "website" "article" -}}
+{{- $ogImage := "images/og-card.png" | absURL -}}
+{{- $logoUrl := "icons/icon-512.png" | absURL -}}
+{{- $baseUrl := strings.TrimSuffix "/" .Site.BaseURL -}}
 <!DOCTYPE html>
-<html lang="{{ .Site.LanguageCode }}">
+<html lang="{{ .Site.Language.Lang | default "en" }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#05668d">
+    <meta name="application-name" content="Teal Documentation">
+
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
     <meta name="author" content="{{ .Site.Params.author }}">
-    <meta name="keywords" content="ETL, data pipeline, Go, DuckDB, PostgreSQL, MySQL, SQL, data transformation, open source, dbt alternative, data orchestration">
-    <meta name="robots" content="index, follow">
-    <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
-
-    <!-- Canonical URL -->
+    <meta name="keywords" content="ETL, data pipeline, Go ETL, DuckDB, PostgreSQL, MySQL, SQL, data transformation, open source, dbt alternative, Dagster alternative, DAG orchestration, OpenTelemetry">
+    {{- if $is404 }}
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    {{- else }}
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="{{ .Permalink }}">
+    {{- with .OutputFormats.Get "MARKDOWN" }}
+    <link rel="alternate" type="text/markdown" href="{{ .Permalink }}" title="{{ $pageTitle }} (Markdown)">
+    {{- end }}
+    {{- end }}
 
-    <!-- Favicon -->
+    <!-- Icons & Web App Manifest -->
+    <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
-    <link rel="icon" type="image/x-icon" href="{{ "favicon.ico" | relURL }}">
+    <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+    <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
 
     <!-- Styles -->
     <link rel="stylesheet" href="{{ "css/teal.css" | relURL }}">
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ .Permalink }}">
-    <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}">
-    <meta property="og:description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}">
-    <meta property="og:site_name" content="{{ .Site.Title }}">
+    <!-- Open Graph -->
+    <meta property="og:type" content="{{ $ogType }}">
+    <meta property="og:site_name" content="{{ .Site.Params.siteName | default "Teal" }}">
     <meta property="og:locale" content="en_US">
-    <meta property="og:image" content="{{ "images/dashboard.png" | absURL }}">
-    <meta property="og:image:alt" content="Teal Debug UI Dashboard - Interactive DAG Visualization">
+    {{- if not $is404 }}
+    <meta property="og:url" content="{{ .Permalink }}">
+    {{- end }}
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:secure_url" content="{{ $ogImage }}">
+    <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ $pageTitle }}">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="{{ .Permalink }}">
-    <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}">
-    <meta name="twitter:description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}">
-    <meta name="twitter:image" content="{{ "images/dashboard.png" | absURL }}">
-    <meta name="twitter:image:alt" content="Teal Debug UI Dashboard - Interactive DAG Visualization">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    <meta name="twitter:image:alt" content="{{ $pageTitle }}">
 
-    <!-- Additional SEO -->
-    <meta name="theme-color" content="#05668d">
-    <meta name="application-name" content="Teal Documentation">
+    {{- if not $is404 }}
+    {{- $lastmod := .Lastmod -}}
+    {{- if $lastmod.IsZero }}{{ $lastmod = now }}{{ end -}}
+    {{- $org := dict
+        "@type" "Organization"
+        "@id" (printf "%s/#organization" $baseUrl)
+        "name" "Go-Teal"
+        "url" $baseUrl
+        "logo" $logoUrl
+        "sameAs" (slice .Site.Params.githubOrg .Site.Params.github)
+    -}}
+    {{- $website := dict
+        "@type" "WebSite"
+        "@id" (printf "%s/#website" $baseUrl)
+        "name" .Site.Title
+        "alternateName" "Teal"
+        "url" $baseUrl
+        "description" .Site.Params.description
+        "publisher" (dict "@id" (printf "%s/#organization" $baseUrl))
+        "inLanguage" "en"
+    -}}
+    {{- $software := dict
+        "@type" "SoftwareApplication"
+        "@id" (printf "%s/#software" $baseUrl)
+        "name" "Teal"
+        "description" .Site.Params.description
+        "url" $baseUrl
+        "applicationCategory" "DeveloperApplication"
+        "operatingSystem" "Linux, macOS"
+        "softwareVersion" .Site.Params.version
+        "license" .Site.Params.license
+        "codeRepository" .Site.Params.github
+        "programmingLanguage" "Go"
+        "author" (dict "@type" "Person" "name" .Site.Params.author)
+        "publisher" (dict "@id" (printf "%s/#organization" $baseUrl))
+        "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD")
+    -}}
+    {{- $graph := slice $org $website $software -}}
+    {{- if not .IsHome -}}
+        {{- $article := dict
+            "@type" "TechArticle"
+            "@id" (printf "%s#article" .Permalink)
+            "headline" .Title
+            "description" $pageDescription
+            "url" .Permalink
+            "image" $ogImage
+            "dateModified" ($lastmod.Format "2006-01-02")
+            "inLanguage" "en"
+            "author" (dict "@type" "Person" "name" .Site.Params.author)
+            "publisher" (dict "@id" (printf "%s/#organization" $baseUrl))
+            "isPartOf" (dict "@id" (printf "%s/#website" $baseUrl))
+            "about" (dict "@id" (printf "%s/#software" $baseUrl))
+        -}}
+        {{- $breadcrumbs := dict
+            "@type" "BreadcrumbList"
+            "itemListElement" (slice
+                (dict "@type" "ListItem" "position" 1 "name" "Home" "item" (printf "%s/" $baseUrl))
+                (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink)
+            )
+        -}}
+        {{- $graph = $graph | append $article $breadcrumbs -}}
+    {{- end -}}
+    {{- $ld := dict "@context" "https://schema.org" "@graph" $graph -}}
+    <!-- Structured Data (Schema.org JSON-LD) -->
+    <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+    {{- end }}
 
     {{ block "head" . }}{{ end }}
 </head>
@@ -55,34 +140,35 @@
     {{ block "scripts" . }}{{ end }}
 
     <!-- Mermaid.js for diagrams -->
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js" defer></script>
     <script>
-        mermaid.initialize({
-            startOnLoad: false,
-            theme: 'default',
-            flowchart: { useMaxWidth: true, htmlLabels: true },
-            sequence: { useMaxWidth: true },
-            class: { useMaxWidth: true },
-            themeVariables: {
-                primaryColor: '#ebf2fa',
-                primaryTextColor: '#1a1a1a',
-                primaryBorderColor: '#05668d',
-                lineColor: '#05668d',
-                secondaryColor: '#f5f5f5',
-                tertiaryColor: '#ffffff'
-            }
-        });
-
         document.addEventListener('DOMContentLoaded', function() {
-            // Convert Hugo's mermaid code blocks to mermaid divs
-            document.querySelectorAll('code.language-mermaid').forEach(function(code) {
-                const pre = code.parentElement;
-                const div = document.createElement('div');
-                div.className = 'mermaid';
-                div.textContent = code.textContent;
-                pre.replaceWith(div);
-            });
-            mermaid.run();
+            if (typeof mermaid !== 'undefined') {
+                mermaid.initialize({
+                    startOnLoad: false,
+                    theme: 'default',
+                    flowchart: { useMaxWidth: true, htmlLabels: true },
+                    sequence: { useMaxWidth: true },
+                    class: { useMaxWidth: true },
+                    themeVariables: {
+                        primaryColor: '#ebf2fa',
+                        primaryTextColor: '#1a1a1a',
+                        primaryBorderColor: '#05668d',
+                        lineColor: '#05668d',
+                        secondaryColor: '#f5f5f5',
+                        tertiaryColor: '#ffffff'
+                    }
+                });
+
+                document.querySelectorAll('code.language-mermaid').forEach(function(code) {
+                    const pre = code.parentElement;
+                    const div = document.createElement('div');
+                    div.className = 'mermaid';
+                    div.textContent = code.textContent;
+                    pre.replaceWith(div);
+                });
+                mermaid.run();
+            }
 
             // Responsive navigation & sidebar UX helpers
             const navToggle = document.getElementById('nav-toggle');
@@ -97,7 +183,6 @@
                 if (sidebarToggle) sidebarToggle.checked = false;
             }
 
-            // Close mobile menus immediately when a link is selected
             document.querySelectorAll('header nav a').forEach(function(link) {
                 link.addEventListener('click', closeNav);
             });
@@ -105,7 +190,6 @@
                 link.addEventListener('click', closeSidebar);
             });
 
-            // Close mobile menus on Escape or outside click
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') {
                     closeNav();
@@ -121,7 +205,6 @@
                 }
             });
 
-            // Reset mobile toggles when resizing back to desktop widths
             window.addEventListener('resize', function() {
                 if (window.innerWidth > 880) closeNav();
                 if (window.innerWidth > 1024) closeSidebar();

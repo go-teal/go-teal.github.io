@@ -1,0 +1,15 @@
+{
+  "name": "Teal — High-Performance ETL Tool Built on Go",
+  "short_name": "Teal",
+  "description": "High-performance, scalable open-source ETL tool built on Go for SQL-first DAG data pipelines with DuckDB, PostgreSQL, and MySQL.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#05668d",
+  "lang": "en",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

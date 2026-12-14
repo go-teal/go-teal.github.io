@@ -1,0 +1,21 @@
+# Teal — Complete Documentation (v{{ .Site.Params.version }})
+
+> {{ .Site.Params.description }}
+
+- Website: {{ .Site.BaseURL }}
+- Repository: {{ .Site.Params.github }}
+- Install: `go install github.com/go-teal/teal/cmd/teal@latest`
+{{- range .Site.RegularPages }}
+
+---
+
+# {{ .Title }}
+
+URL: {{ .Permalink }}
+{{- if .Description }}
+
+> {{ .Description }}
+{{- end }}
+
+{{ .RawContent }}
+{{- end }}
