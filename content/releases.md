@@ -16,6 +16,13 @@ go install github.com/go-teal/teal/cmd/teal@latest
 
 ## Drivers & observability
 
+- **Built-in ClickHouse driver** — full first-class `type: clickhouse` driver
+  backed by `ClickHouse/clickhouse-go/v2` supporting native TCP and HTTP
+  protocols, compression, TLS/custom certificates, connection pooling
+  (`pool_max_conns`), MergeTree CTAS/`ORDER BY` SQL adaptation, cross-database
+  DataFrames via `Memory` temporary tables, OpenTelemetry `clickhouse.query`
+  spans, and a dedicated ClickHouse icon in the Debug UI
+  ([v1.6.0](https://github.com/go-teal/teal/releases/tag/v1.6.0))
 - **Built-in MySQL driver** — full first-class `type: mysql` driver backed by
   `go-sql-driver/mysql` with `MultiStatements`, connection pooling (`pool_max_conns`),
   TLS/custom certificates, advisory-locked `CreateSchema`, DataFrame round-trips,
@@ -23,7 +30,7 @@ go install github.com/go-teal/teal/cmd/teal@latest
   ([v1.5.0](https://github.com/go-teal/teal/releases/tag/v1.5.0))
 - **Native OpenTelemetry tracing** — zero-cost no-op until a `TracerProvider` is
   configured; emits `teal.dag` → `teal.asset` → `teal.sql.*` / `teal.test` →
-  `pgx.query` / `mysql.query` spans, with `PushContext` and `TaskContext.Context()`
+  `pgx.query` / `mysql.query` / `clickhouse.query` spans, with `PushContext` and `TaskContext.Context()`
   for raw Go assets
   ([v1.4.0](https://github.com/go-teal/teal/releases/tag/v1.4.0))
 - **Race-free concurrent schema creation** — moved DDL into `DBDriver.CreateSchema`
@@ -35,6 +42,9 @@ go install github.com/go-teal/teal/cmd/teal@latest
 
 The `teal ui` dashboard gained a set of asset actions and canvas improvements:
 
+- **ClickHouse badge icon** — dedicated ClickHouse icon in the DAG canvas and
+  node details panel alongside PostgreSQL, DuckDB, and MySQL
+  ([v1.6.0](https://github.com/go-teal/teal/releases/tag/v1.6.0))
 - **MySQL badge icon** — dedicated MySQL icon in the DAG canvas and node details
   panel alongside PostgreSQL and DuckDB
   ([v1.5.0](https://github.com/go-teal/teal/releases/tag/v1.5.0))
@@ -115,6 +125,7 @@ The `teal ui` dashboard gained a set of asset actions and canvas improvements:
 
 | Version | Highlight |
 | --- | --- |
+| [v1.6.0](https://github.com/go-teal/teal/releases/tag/v1.6.0) | Built-in ClickHouse driver (native/HTTP, MergeTree CTAS, DataFrame, TLS, OTel tracing, UI icon) |
 | [v1.5.0](https://github.com/go-teal/teal/releases/tag/v1.5.0) | Built-in MySQL driver (DataFrame, TLS, OTel tracing, UI icon) & SSL env fix |
 | [v1.4.1](https://github.com/go-teal/teal/releases/tag/v1.4.1) | `govulncheck` security updates & Go 1.26 bump |
 | [v1.4.0](https://github.com/go-teal/teal/releases/tag/v1.4.0) | Native OpenTelemetry tracing for DAGs, assets, tests, and `pgx` |

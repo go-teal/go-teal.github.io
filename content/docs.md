@@ -433,7 +433,7 @@ connections:
 | module | String | Generated Go module name |
 | connections | Array of objects | Array of database connections |
 | connections.name | String | Name of the connection used in the model profile |
-| connections.type | String | Driver name: `duckdb`, `postgres`, `mysql` |
+| connections.type | String | Driver name: `duckdb`, `postgres`, `mysql`, `clickhouse` |
 
 Teal supports multiple connections. See [Databases](#databases) section for specific configuration parameters.
 
@@ -624,6 +624,60 @@ connections:
 ```
 
 The MySQL driver is built in via `github.com/go-sql-driver/mysql` (`*sql.DB` pool), enables `MultiStatements` for generated multi-statement DDL, serializes concurrent stage schema creation with `GET_LOCK`/`RELEASE_LOCK`, and emits `mysql.query` OpenTelemetry child spans when context-aware queries run on `GetRawConnection().(*sql.DB)`.
+
+### ClickHouse
+
+**Configuration Parameters:**
+
+| Param | Type | Description |
+|-------|------|-------------|
+| connections.type | String | `clickhouse` |
+| host | String | Hostname or IP address of ClickHouse server (default: `127.0.0.1`) |
+| host_env | String | Environment variable name for host |
+| port | Int | Port number (default: `9000`, or `8123` when `protocol=http`) |
+| port_env | String | Environment variable name for port |
+| database | String | Default database name (default: `default`) |
+| database_env | String | Environment variable name for database |
+| user | String | Username for authentication (default: `default`) |
+| user_env | String | Environment variable name for user |
+| password | String | Password for authentication |
+| password_env | String | Environment variable name for password |
+| db_root_cert | String | Path to root CA certificate file for TLS |
+| db_root_cert_env | String | Environment variable name for root CA cert path |
+| db_cert | String | Path to client certificate file for TLS |
+| db_cert_env | String | Environment variable name for client cert path |
+| db_key | String | Path to client key file for TLS |
+| db_key_env | String | Environment variable name for client key path |
+| db_sslnmode | String | TLS mode: `disable`/`false`, `require`/`skip-verify`, `verify-ca`, `verify-full`/`true` |
+| db_sslnmode_env | String | Environment variable name for TLS mode |
+| pool_max_conns | Int | Max open connections in the `database/sql` pool (`0` = default of `5`) |
+| extraParams | Object | Driver & ClickHouse settings: `protocol` (`native`\|`http`), `compression` (`lz4`\|`lz4hc`\|`zstd`\|`gzip`\|`deflate`\|`br`\|`none`), `table_engine` (default: `MergeTree()`), `dial_timeout`, `read_timeout`, plus any ClickHouse query setting (e.g., `max_execution_time`) |
+
+**Example `config.yaml`:**
+
+```yaml
+connections:
+  - name: analytics_ch
+    type: clickhouse
+    config:
+      host_env: CLICKHOUSE_HOST
+      port_env: CLICKHOUSE_PORT
+      database_env: CLICKHOUSE_DATABASE
+      user_env: CLICKHOUSE_USER
+      password_env: CLICKHOUSE_PASSWORD
+      db_sslnmode: verify-full
+      db_root_cert: /etc/ssl/certs/clickhouse-ca.pem
+      pool_max_conns: 10
+      extraParams:
+        - name: protocol
+          value: native
+        - name: compression
+          value: lz4
+        - name: table_engine
+          value: MergeTree()
+```
+
+The ClickHouse driver is built in via `github.com/ClickHouse/clickhouse-go/v2` (`*sql.DB` pool over native TCP or HTTP), adapts Teal's generated CTAS and `INSERT INTO` statements for ClickHouse (`ENGINE = MergeTree() ORDER BY (<primary_key_fields>|tuple())`, single-statement execution, skipping unsupported standalone `CREATE INDEX`), supports cross-database `DataFrame` transfer via `Memory` temporary tables, and emits `clickhouse.query` OpenTelemetry child spans when context-aware queries run on `GetRawConnection().(*sql.DB)`.
 
 ## Build Tags
 
@@ -930,6 +984,7 @@ defer tp.Shutdown(context.Background())
 - `teal.test <name>` — asset and root SQL test spans (`teal.test.scope`, `teal.test.status`, `db.query.text`).
 - `pgx.query` — PostgreSQL query span emitted when a caller passes a traced `context.Context` to `pgxpool`.
 - `mysql.query` — MySQL query span emitted when a caller passes a traced `context.Context` to the MySQL `*sql.DB` pool.
+- `clickhouse.query` — ClickHouse query span emitted when a caller passes a traced `context.Context` to the ClickHouse `*sql.DB` pool.
 
 ## Docker Deployment
 
@@ -1148,7 +1203,7 @@ spec:
 
 ### Optimizing Dockerfile for Non-DuckDB Projects
 
-If your project uses PostgreSQL, MySQL, or other databases without DuckDB, you can optimize the Dockerfile for smaller image sizes:
+If your project uses PostgreSQL, MySQL, ClickHouse, or other databases without DuckDB, you can optimize the Dockerfile for smaller image sizes:
 
 **Modified Dockerfile (Alpine-based, ~20-30MB):**
 

@@ -2,7 +2,7 @@
 
 > {{ .Site.Params.description }}
 
-Teal compiles SQL models (`assets/models/<stage>/*.sql`) and SQL data-quality tests (`assets/tests/`) into standalone Go binaries using goroutines and channels for concurrent DAG execution. It ships with built-in DuckDB, PostgreSQL, and MySQL drivers, cross-database DataFrame references, native OpenTelemetry tracing, and a hot-reload Debug UI dashboard (`teal ui`).
+Teal compiles SQL models (`assets/models/<stage>/*.sql`) and SQL data-quality tests (`assets/tests/`) into standalone Go binaries using goroutines and channels for concurrent DAG execution. It ships with built-in DuckDB, PostgreSQL, MySQL, and ClickHouse drivers, cross-database DataFrame references, native OpenTelemetry tracing, and a hot-reload Debug UI dashboard (`teal ui`).
 
 - Repository: {{ .Site.Params.github }}
 - Latest version: v{{ .Site.Params.version }}

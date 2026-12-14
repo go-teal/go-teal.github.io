@@ -393,7 +393,7 @@ type Index struct {
 
 ### pkg/drivers
 
-The drivers package provides database driver interfaces and built-in implementations (`duckdb`, `postgres`, `mysql`), plus `RegisterConnectionFactory` for custom drivers.
+The drivers package provides database driver interfaces and built-in implementations (`duckdb`, `postgres`, `mysql`, `clickhouse`), plus `RegisterConnectionFactory` for custom drivers.
 
 #### DBDriver Interface
 

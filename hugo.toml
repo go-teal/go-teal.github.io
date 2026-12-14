@@ -9,11 +9,11 @@ disableKinds = ['taxonomy', 'term']
 
 [params]
   siteName = 'Teal'
-  description = 'Teal is a high-performance, scalable open-source ETL tool built on Go for SQL-first DAG pipelines with DuckDB, PostgreSQL, and MySQL.'
+  description = 'Teal is a high-performance, scalable open-source ETL tool built on Go for SQL-first DAG pipelines with DuckDB, PostgreSQL, MySQL, and ClickHouse.'
   author = 'Boris Ershov'
   github = 'https://github.com/go-teal/teal'
   githubOrg = 'https://github.com/go-teal'
-  version = '1.5.0'
+  version = '1.6.0'
   license = 'https://github.com/go-teal/teal/blob/main/LICENSE'
 
 [mediaTypes]
@@ -172,6 +172,12 @@ disableKinds = ['taxonomy', 'term']
   pageRef = '/docs#mysql'
   parent = 'Databases'
   weight = 3
+
+[[menus.docs]]
+  name = 'ClickHouse'
+  pageRef = '/docs#clickhouse'
+  parent = 'Databases'
+  weight = 4
 
 [[menus.docs]]
   name = 'Build Tags'
