@@ -393,7 +393,7 @@ type Index struct {
 
 ### pkg/drivers
 
-The drivers package provides database driver interfaces and implementations.
+The drivers package provides database driver interfaces and built-in implementations (`duckdb`, `postgres`, `mysql`), plus `RegisterConnectionFactory` for custom drivers.
 
 #### DBDriver Interface
 
@@ -405,9 +405,10 @@ type DBDriver interface {
     Rollback(tx interface{}) error
     Close() error
     Exec(tx interface{}, sql string) error
-    GetListOfFields(tx interface{}, tableName string) ([]string, error)
+    GetListOfFields(tx interface{}, tableName string) []string
     CheckTableExists(tx interface{}, tableName string) bool
     CheckSchemaExists(tx interface{}, schemaName string) bool
+    CreateSchema(tx interface{}, schemaName string) error
     ToDataFrame(sql string) (*dataframe.DataFrame, error)
     PersistDataFrame(tx interface{}, name string, df *dataframe.DataFrame) error
     SimpleTest(sql string) (string, error)

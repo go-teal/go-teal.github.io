@@ -433,7 +433,7 @@ connections:
 | module | String | Generated Go module name |
 | connections | Array of objects | Array of database connections |
 | connections.name | String | Name of the connection used in the model profile |
-| connections.type | String | Driver name: `duckdb`, `postgres` |
+| connections.type | String | Driver name: `duckdb`, `postgres`, `mysql` |
 
 Teal supports multiple connections. See [Databases](#databases) section for specific configuration parameters.
 
@@ -574,6 +574,56 @@ Teal supports several materialization types for your SQL models:
 | pool_max_conns | Int | Max open connections in the pgxpool. `0` (or unset) keeps pgxpool's default of `4`. Raise this if the DAG has many independent assets that can execute in parallel; cap it well below your PostgreSQL `max_connections` budget. |
 
 The PostgreSQL driver is backed by `pgxpool.Pool`, so concurrent asset execution checks out separate connections from the pool. With the default of 4, a DAG with more concurrently-runnable assets will queue on `Begin()`; bump `pool_max_conns` to widen the concurrency.
+
+### MySQL
+
+**Configuration Parameters:**
+
+| Param | Type | Description |
+|-------|------|-------------|
+| connections.type | String | `mysql` |
+| host | String | Hostname or IP address of MySQL server (default: `127.0.0.1`) |
+| host_env | String | Environment variable name for host |
+| port | Int | Port number (default: `3306`) |
+| port_env | String | Environment variable name for port |
+| database | String | Default database (schema) name |
+| database_env | String | Environment variable name for database |
+| user | String | Username for authentication |
+| user_env | String | Environment variable name for user |
+| password | String | Password for authentication |
+| password_env | String | Environment variable name for password |
+| db_root_cert | String | Path to root CA certificate file for TLS |
+| db_root_cert_env | String | Environment variable name for root CA cert path |
+| db_cert | String | Path to client certificate file for TLS |
+| db_cert_env | String | Environment variable name for client cert path |
+| db_key | String | Path to client key file for TLS |
+| db_key_env | String | Environment variable name for client key path |
+| db_sslnmode | String | TLS mode: `disable`/`false`, `prefer`/`preferred`, `require`/`skip-verify`, `verify-ca`, `verify-full`/`true` |
+| db_sslnmode_env | String | Environment variable name for TLS mode |
+| pool_max_conns | Int | Max open connections in the `database/sql` pool (`0` = unlimited) |
+| extraParams | Object | Additional `go-sql-driver/mysql` DSN parameters (e.g., `charset`, `collation`, `timeout`, `loc`) |
+
+**Example `config.yaml`:**
+
+```yaml
+connections:
+  - name: analytics_mysql
+    type: mysql
+    config:
+      host_env: MYSQL_HOST
+      port_env: MYSQL_PORT
+      database_env: MYSQL_DATABASE
+      user_env: MYSQL_USER
+      password_env: MYSQL_PASSWORD
+      db_sslnmode: verify-full
+      db_root_cert: /etc/ssl/certs/mysql-ca.pem
+      pool_max_conns: 10
+      extraParams:
+        - name: charset
+          value: utf8mb4
+```
+
+The MySQL driver is built in via `github.com/go-sql-driver/mysql` (`*sql.DB` pool), enables `MultiStatements` for generated multi-statement DDL, serializes concurrent stage schema creation with `GET_LOCK`/`RELEASE_LOCK`, and emits `mysql.query` OpenTelemetry child spans when context-aware queries run on `GetRawConnection().(*sql.DB)`.
 
 ## Build Tags
 
@@ -879,6 +929,7 @@ defer tp.Shutdown(context.Background())
 - `teal.sql.<op>` — SQL operation span (`create_table`, `insert`, `truncate_table`, `create_view`, `custom`, `dataframe`, `persist_inputs`, `db.query.text`).
 - `teal.test <name>` — asset and root SQL test spans (`teal.test.scope`, `teal.test.status`, `db.query.text`).
 - `pgx.query` — PostgreSQL query span emitted when a caller passes a traced `context.Context` to `pgxpool`.
+- `mysql.query` — MySQL query span emitted when a caller passes a traced `context.Context` to the MySQL `*sql.DB` pool.
 
 ## Docker Deployment
 
@@ -1174,6 +1225,7 @@ classDiagram
         +GetListOfFields(tx any, tableName string) []string
         +CheckTableExists(tx any, tableName string) bool
         +CheckSchemaExists(tx any, schemaName string) bool
+        +CreateSchema(tx any, schemaName string) error
         +ToDataFrame(sql string) DataFrame, error
         +PersistDataFrame(tx any, name string, df DataFrame) error
         +SimpleTest(sql string) string, error

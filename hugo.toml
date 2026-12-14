@@ -130,6 +130,12 @@ theme = 'teal-theme'
   weight = 2
 
 [[menus.docs]]
+  name = 'MySQL'
+  pageRef = '/docs#mysql'
+  parent = 'Databases'
+  weight = 3
+
+[[menus.docs]]
   name = 'Build Tags'
   pageRef = '/docs#build-tags'
   weight = 5
