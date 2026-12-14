@@ -191,9 +191,14 @@ theme = 'teal-theme'
   weight = 5
 
 [[menus.docs]]
+  name = 'OpenTelemetry Tracing'
+  pageRef = '/docs#opentelemetry-tracing'
+  weight = 10
+
+[[menus.docs]]
   name = 'Docker Deployment'
   pageRef = '/docs#docker-deployment'
-  weight = 10
+  weight = 11
 
 [[menus.docs]]
   name = 'Generated Dockerfile'
@@ -234,7 +239,7 @@ theme = 'teal-theme'
 [[menus.docs]]
   name = 'General Architecture'
   pageRef = '/docs#general-architecture'
-  weight = 11
+  weight = 12
 
 # API Reference sidebar menu
 [[menus.api]]

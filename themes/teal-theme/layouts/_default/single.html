@@ -6,10 +6,11 @@
         <article class="content">
             <h1>{{ .Title }}</h1>
             {{ if .Description }}
-            <p style="font-size: 1.125rem; color: var(--color-text-secondary); margin-bottom: 2rem;">{{ .Description }}</p>
+            <p class="page-description">{{ .Description }}</p>
             {{ end }}
             {{ .Content }}
         </article>
     </div>
 </div>
+{{ partial "footer.html" . }}
 {{ end }}

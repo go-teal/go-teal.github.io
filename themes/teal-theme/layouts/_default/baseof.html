@@ -60,6 +60,9 @@
         mermaid.initialize({
             startOnLoad: false,
             theme: 'default',
+            flowchart: { useMaxWidth: true, htmlLabels: true },
+            sequence: { useMaxWidth: true },
+            class: { useMaxWidth: true },
             themeVariables: {
                 primaryColor: '#ebf2fa',
                 primaryTextColor: '#1a1a1a',
@@ -70,8 +73,8 @@
             }
         });
 
-        // Convert Hugo's mermaid code blocks to mermaid divs
         document.addEventListener('DOMContentLoaded', function() {
+            // Convert Hugo's mermaid code blocks to mermaid divs
             document.querySelectorAll('code.language-mermaid').forEach(function(code) {
                 const pre = code.parentElement;
                 const div = document.createElement('div');
@@ -80,6 +83,49 @@
                 pre.replaceWith(div);
             });
             mermaid.run();
+
+            // Responsive navigation & sidebar UX helpers
+            const navToggle = document.getElementById('nav-toggle');
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const headerEl = document.querySelector('header');
+            const sidebarEl = document.querySelector('.sidebar');
+
+            function closeNav() {
+                if (navToggle) navToggle.checked = false;
+            }
+            function closeSidebar() {
+                if (sidebarToggle) sidebarToggle.checked = false;
+            }
+
+            // Close mobile menus immediately when a link is selected
+            document.querySelectorAll('header nav a').forEach(function(link) {
+                link.addEventListener('click', closeNav);
+            });
+            document.querySelectorAll('.sidebar-nav a').forEach(function(link) {
+                link.addEventListener('click', closeSidebar);
+            });
+
+            // Close mobile menus on Escape or outside click
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeNav();
+                    closeSidebar();
+                }
+            });
+            document.addEventListener('click', function(e) {
+                if (navToggle && navToggle.checked && headerEl && !headerEl.contains(e.target)) {
+                    closeNav();
+                }
+                if (sidebarToggle && sidebarToggle.checked && sidebarEl && !sidebarEl.contains(e.target)) {
+                    closeSidebar();
+                }
+            });
+
+            // Reset mobile toggles when resizing back to desktop widths
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 880) closeNav();
+                if (window.innerWidth > 1024) closeSidebar();
+            });
         });
     </script>
 </body>
